@@ -4,8 +4,8 @@ import os
 import urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
-LAT = os.getenv("WEATHER_LAT", "50.0344")
-LON = os.getenv("WEATHER_LON", "19.2304")
+LAT = os.getenv("WEATHER_LAT", "50.0989")
+LON = os.getenv("WEATHER_LON", "19.2456")
 TZ = os.getenv("WEATHER_TZ", "Europe/Warsaw")
 
 URL = (
