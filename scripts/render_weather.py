@@ -2,6 +2,7 @@ import datetime as dt
 import json
 import os
 import urllib.request
+from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw, ImageFont
 
 LAT = os.getenv("WEATHER_LAT", "50.0989")
@@ -17,19 +18,35 @@ URL = (
 
 W_CODES = {
     0: "Bezchmurnie",
-    1: "Glownie bezchmurnie",
-    2: "Czesciowe zachmurzenie",
+    1: "Przeważnie bezchmurnie",
+    2: "Częściowe zachmurzenie",
     3: "Pochmurno",
-    45: "Mgla",
-    48: "Szadz",
-    51: "Slaba mzawka",
-    61: "Slaby deszcz",
-    63: "Deszcz",
-    71: "Slaby snieg",
-    73: "Snieg",
-    80: "Przelotny deszcz",
+    45: "Mgła",
+    48: "Mgła osadzająca szadź",
+    51: "Lekka mżawka",
+    53: "Umiarkowana mżawka",
+    55: "Gęsta mżawka",
+    56: "Lekka marznąca mżawka",
+    57: "Gęsta marznąca mżawka",
+    61: "Lekki deszcz",
+    63: "Umiarkowany deszcz",
+    65: "Silny deszcz",
+    66: "Lekki marznący deszcz",
+    67: "Silny marznący deszcz",
+    71: "Lekki śnieg",
+    73: "Umiarkowany śnieg",
+    75: "Silny śnieg",
+    77: "Ziarna śnieżne",
+    80: "Lekkie przelotne opady",
+    81: "Umiarkowane przelotne opady",
+    82: "Silne przelotne opady",
+    85: "Lekkie przelotne opady śniegu",
+    86: "Silne przelotne opady śniegu",
     95: "Burza",
+    96: "Burza z lekkim gradem",
+    99: "Burza z silnym gradem",
 }
+
 
 def load_font(size: int):
     candidates = [
@@ -40,6 +57,7 @@ def load_font(size: int):
         if os.path.exists(path):
             return ImageFont.truetype(path, size=size)
     return ImageFont.load_default()
+
 
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": "kindle-weather/1.0"})
@@ -64,7 +82,9 @@ def main():
     f_meta = load_font(28)
     f_foot = load_font(22)
 
-    now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M UTC")
+    tz_info = ZoneInfo(TZ)
+    now_local = dt.datetime.now(tz_info)
+    now_str = now_local.strftime("%Y-%m-%d %H:%M %Z")
 
     draw.text((36, 32), "KINDLE 4 WEATHER", font=f_hdr, fill=0)
     draw.line((36, 78, 564, 78), fill=0, width=3)
@@ -76,9 +96,9 @@ def main():
 
     lines = [
         f"Odczuwalna: {feels}°C",
-        f"Wilgotnosc:  {hum}%",
+        f"Wilgotność:  {hum}%",
         f"Wiatr:       {wind} km/h",
-        f"Cisnienie:   {press} hPa",
+        f"Ciśnienie:   {press} hPa",
     ]
     y = 435
     for line in lines:
@@ -92,6 +112,7 @@ def main():
     out_path = "out/weather.png"
     img.save(out_path, format="PNG", optimize=True)
     print(f"Saved {out_path}")
+
 
 if __name__ == "__main__":
     main()
